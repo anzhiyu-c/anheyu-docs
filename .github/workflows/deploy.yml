@@ -27,7 +27,7 @@ jobs:
       - name: 📦 Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "18"
+          node-version: "22"
           cache: "pnpm"
 
       # 4. 安装依赖
@@ -59,6 +59,8 @@ jobs:
 
       # 7. 准备部署环境
       - name: 🚀 Prepare deployment
+        # PR 只构建校验，不部署到线上服务器
+        if: github.event_name != 'pull_request'
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.SERVER_HOST }}
@@ -81,6 +83,8 @@ jobs:
 
       # 8. 上传静态文件包
       - name: 📤 Upload static files
+        # PR 只构建校验，不部署到线上服务器
+        if: github.event_name != 'pull_request'
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.SERVER_HOST }}
@@ -93,6 +97,8 @@ jobs:
 
       # 9. 部署静态文件
       - name: ✅ Deploy static files
+        # PR 只构建校验，不部署到线上服务器
+        if: github.event_name != 'pull_request'
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.SERVER_HOST }}
@@ -166,6 +172,8 @@ jobs:
 
       # 10. 静态站点验证
       - name: 🏥 Static site verification
+        # PR 只构建校验，不部署到线上服务器
+        if: github.event_name != 'pull_request'
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.SERVER_HOST }}
