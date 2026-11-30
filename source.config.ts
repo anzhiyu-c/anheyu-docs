@@ -22,6 +22,8 @@ export const docs = defineDocs({
 export default defineConfig({
   plugins: [lastModified()], // 启用 Git 最后修改时间
   mdxOptions: {
-    // MDX options
+    // 外链图片（如国内图床）在部分构建环境（GitHub Actions 海外 runner）无法访问，
+    // 获取尺寸失败时保留原图片节点，不中断构建
+    remarkImageOptions: { onError: "ignore" },
   },
 });

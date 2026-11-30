@@ -226,6 +226,8 @@ Anheyu 提供了多种安装方式，请根据您的需求选择合适的部署�
               # 默认使用内置 Next.js 前端，无需配置
               # 如需指向独立部署的前端服务，取消注释下面这行
               # - ANHEYU_FRONTEND_URL=http://your-frontend:3000
+              # 小内存机器（2G 及以下）可限制内置 Next.js 的堆上限，见下方"小内存服务器"说明
+              # - NODE_OPTIONS=--max-old-space-size=256
             volumes:
               - ./data:/anheyu/data
               - ./themes:/anheyu/themes
@@ -303,6 +305,8 @@ Anheyu 提供了多种安装方式，请根据您的需求选择合适的部署�
               # 不设置 ANHEYU_FRONTEND_URL = 使用内置 Next.js（推荐）
               # 若用独立前端容器可设: ANHEYU_FRONTEND_URL=http://anheyu-frontend:3000
               # - ANHEYU_FRONTEND_URL=${ANHEYU_FRONTEND_URL:-}
+              # 小内存机器（2G 及以下）可限制内置 Next.js 的堆上限，见下方"小内存服务器"说明
+              # - NODE_OPTIONS=--max-old-space-size=256
             volumes:
               - ./data:/anheyu/data
               - ./themes:/anheyu/themes
@@ -412,6 +416,15 @@ Anheyu 提供了多种安装方式，请根据您的需求选择合适的部署�
       **从旧版本升级的用户**：普通应用升级只需拉取最新镜像并重启；若同时升级 PostgreSQL 大版本，必须先备份并按数据库升级流程处理数据卷。
     </Callout>
 
+    <Callout type="info" title="小内存服务器（2G 及以下）">
+      容器内的 Next.js 前端由 Node.js 运行，V8 默认按机器内存决定堆上限，突发访问后内存回收较慢。小内存服务器可以限制堆上限：
+
+      - **Docker Compose**：取消上面示例中 `NODE_OPTIONS` 一行的注释
+      - **Docker**：启动命令加上 `-e NODE_OPTIONS=--max-old-space-size=256`
+
+      默认不限制。设得过低可能导致 Node 内存溢出后被反复重启，内容较多的站点可适当调大。
+    </Callout>
+
   </Tab>
   <Tab value="Docker">
     ### Docker 部署
@@ -473,6 +486,7 @@ Anheyu 提供了多种安装方式，请根据您的需求选择合适的部署�
           - `ANHEYU_DATABASE_PATH`: SQLite 数据库文件路径
           - `ANHEYU_REDIS_ADDR`: Redis 服务器地址（**可选**，不配置则自动使用内存缓存）
           - `ANHEYU_FRONTEND_URL`: 外部前端服务地址（**可选**，v1.8.0+，不配置则使用内置 Next.js 前端）
+          - `NODE_OPTIONS`: 内置 Next.js 的 Node.js 参数（**可选**），小内存服务器（2G 及以下）可设 `-e NODE_OPTIONS=--max-old-space-size=256` 限制堆上限；设得过低可能导致 Node 内存溢出后被反复重启
           - `-v ~/anheyu/data:/anheyu/data`: 数据持久化挂载
         </Callout>
         
@@ -565,6 +579,7 @@ Anheyu 提供了多种安装方式，请根据您的需求选择合适的部署�
           - PostgreSQL 18+ 镜像使用版本化数据目录，数据卷应挂载到 `/var/lib/postgresql`，不要挂载到 `/var/lib/postgresql/data`
           - 使用 `host.docker.internal` 来访问宿主机上的数据库和 Redis 服务
           - 或者使用 `--network host` 模式运行容器
+          - 小内存服务器（2G 及以下）可加 `-e NODE_OPTIONS=--max-old-space-size=256` 限制内置 Next.js 的堆上限；设得过低可能导致 Node 内存溢出后被反复重启
         </Callout>
         
         <Callout type="info" title="Redis 可选说明">
